@@ -977,4 +977,20 @@ test('les adresses d une police se calculent comme dans la page, sans rien fabri
     egal([], adresses_fichier(['id' => 'x', 'depot' => 'fontshare', 'version' => '1'], [400, 0, 'x', null, '../../etc/passwd'], 'complet'));
 });
 
+test('telecharger une police, par cURL et par les flux : 200 rendu, 404, redirection non suivie, taille depassee refuses', function (): void {
+    $source = dossier_temporaire('source-flux');
+    file_put_contents($source . '/juste.woff', 'octets de la police');
+    file_put_contents($source . '/trop.woff', str_repeat('x', POLICE_OCTETS_MAX + 1));
+    file_put_contents($source . '/redirige.php', "<?php header('Location: /juste.woff', true, 302);");
+    $url = serveur_php($source);
+    foreach (['telecharger', 'telecharger_par_flux'] as $f) {
+        egal('octets de la police', $f($url . '/juste.woff'), "$f : 200");
+        egal(null, $f($url . '/absente.woff'), "$f : 404");
+        egal(null, $f($url . '/redirige.php'), "$f : redirection");
+        egal(null, $f($url . '/trop.woff'), "$f : trop gros");
+        egal(null, $f('http://127.0.0.1:9/ferme.woff'), "$f : injoignable");
+    }
+    effacer($source);
+});
+
 exit(lancer_tests('Fonctions du site') > 0 ? 1 : 0);
