@@ -7,6 +7,10 @@ versions SemVer : un SVG réécrit différemment pour une entrée inchangée est
 
 ### Ajouté
 
+- **Manifeste de déploiement analyseGit** (`.analysegit/deploy.yml`, SVG-23). Il construit le site PHP (`npm ci`, `npm run construire`) et le
+  sert par le serveur intégré de PHP (`serveur-local.php`), avec Node 22 et PHP 8.3 (cURL, mbstring) ; `data/` est à conserver entre deux
+  déploiements. Pour un essai (sandbox), pas pour la production. Un test garde sa cohérence avec la CI et `package.json`. Aucun octet écrit ne change.
+
 - **Partager un projet avec un autre compte du site** (ADR-0043). Dans la ligne d’un projet, « Partager » ouvre un panneau (au
   clavier, Échap le ferme) : l’adresse d’une personne qui a un compte, puis « Envoyer une copie » (le projet est recopié dans ses
   projets, à elle désormais ; la ligne dit « Reçu de … ») ou « Partager en lecture » (elle le voit sous « Partagés avec moi », l’ouvre,

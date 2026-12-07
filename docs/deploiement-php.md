@@ -52,6 +52,11 @@ dist/php/
 Aucun compte n’est dans ce qui est construit : l’administrateur se crée à l’installation. `index.php` et `api.php` ne font qu’appeler
 `data/inc/amorce.php` : `data/` est cherché dans le dossier d’`index.php`, sinon à côté (`../data`).
 
+## Déploiement d’essai par analyseGit
+
+`.analysegit/deploy.yml` construit le site et le sert par `php -S` (routeur `serveur-local.php`) : utile pour un sandbox, pas pour la
+production. `data/` y est un volume à conserver ; l’administrateur se crée à la première visite.
+
 ## Installation par FTP, un seul dossier (la disposition par défaut)
 
 C’est l’installation d’un hébergement sans ligne de commande : il n’y a rien à configurer.
