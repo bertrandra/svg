@@ -42,8 +42,10 @@ foreach ($fichiers as $f) {
         continue;
     }
     $n++;
+    // Une depreciation de compilation (PHP recent) ne change pas le code de sortie de `php -l`, mais s'ecrit sur la sortie
+    // de chaque script du site qui inclut le fichier : elle compte comme une erreur, nommee avec son fichier.
     [$code, $sortie] = executer([PHP_BINARY, '-l', $f->getPathname()]);
-    if ($code !== 0) {
+    if ($code !== 0 || str_contains($sortie, 'Deprecated')) {
         $echecs++;
         echo '  ECHEC ' . $f->getPathname() . "\n        " . trim($sortie) . "\n";
     }

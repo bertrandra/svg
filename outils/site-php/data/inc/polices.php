@@ -122,9 +122,25 @@ function telecharger(string $url): ?string
         unset($c);
         return $ok === true && $code === 200 && strlen($octets) <= POLICE_OCTETS_MAX ? $octets : null;
     }
+    return telecharger_par_flux($url);
+}
+
+/**
+ * Le repli sans cURL, par les flux de PHP. Le statut se lit dans les en-tetes du flux (stream_get_meta_data), jamais dans la
+ * variable locale predefinie http_response_header : PHP 8.5 deprecie cette variable des la compilation du fichier, et l'avertissement s'ecrirait dans la
+ * sortie de chaque script qui inclut ce fichier.
+ */
+function telecharger_par_flux(string $url): ?string
+{
     $contexte = stream_context_create(['http' => ['follow_location' => 0, 'timeout' => 30, 'ignore_errors' => true, 'user_agent' => 'editeur-svg-site']]);
-    $octets = @file_get_contents($url, false, $contexte, 0, POLICE_OCTETS_MAX + 1);
-    $statut = isset($http_response_header[0]) && preg_match('#^HTTP/\S+\s+200\b#', $http_response_header[0]) === 1;
+    $flux = @fopen($url, 'rb', false, $contexte);
+    if ($flux === false) {
+        return null;
+    }
+    $octets = stream_get_contents($flux, POLICE_OCTETS_MAX + 1);
+    $entetes = stream_get_meta_data($flux)['wrapper_data'] ?? null;
+    fclose($flux);
+    $statut = is_array($entetes) && is_string($entetes[0] ?? null) && preg_match('#^HTTP/\S+\s+200\b#', $entetes[0]) === 1;
     return is_string($octets) && $statut && strlen($octets) <= POLICE_OCTETS_MAX ? $octets : null;
 }
 
