@@ -31,8 +31,8 @@ jobs:
         run: npm run cliquet
       - name: Tests (couches, purete, moteur)
         run: npm test
-      # Le site PHP (ADR-0030) : ses fonctions et ses routes, sous `php -S`, sans dependance. Le PHP du runner Ubuntu suffit
-      # (8.3, avec cURL et mbstring) ; la version minimale promise est 8.1 (docs/deploiement-php.md).
+      # Le site PHP (ADR-0030) : ses fonctions et ses routes, sous `php -S`, sans dependance. Le PHP le plus recent du runner Ubuntu
+      # (8.5 sur ubuntu-latest, avec cURL et mbstring) ; la version minimale promise est 8.1 (docs/deploiement-php.md).
       - name: Tests PHP (site, connexion, projets, polices)
         run: php -v && npm run test:php
       - name: Page autonome et site PHP (le moteur se compile pour la page, dist/php se construit)
@@ -44,7 +44,8 @@ jobs:
   # sien par NAVIGATEUR) ; les rares sauts propres a un moteur sont ecrits et motives dans la suite.
   navigateur:
     name: navigateur (${{ matrix.navigateur }})
-    runs-on: ubuntu-latest
+    # Epingle : Playwright 1.56.1 refuse d'installer ses navigateurs sur ubuntu-latest (Ubuntu 26.04).
+    runs-on: ubuntu-24.04
     # Chromium passe la suite en 8 minutes. Firefox en a mis 19 (dont 15 pour les 510 tests du corpus hostile, securite.e2e.ts),
     # et WebKit a ete coupe par l'ancienne limite de 25 minutes avant d'avoir fini ce fichier : sans resultat, il ne disait rien.
     timeout-minutes: ${{ matrix.navigateur == 'chromium' && 25 || 60 }}

@@ -290,6 +290,12 @@ empreintes.
 
 ### Corrigé
 
+- Site PHP sous PHP 8.5 (SVG-24) : le téléchargement des polices sans cURL ne lit plus `$http_response_header`, que PHP 8.5
+  déprécie dès la compilation ; l'avertissement s'écrivait dans la sortie de l'outil `compte.php` et de chaque script qui inclut
+  `polices.php`. Le statut se lit sur les en-têtes du flux, de PHP 8.1 à 8.5 ; un test couvre ce repli et le lanceur des tests PHP
+  refuse toute dépréciation de compilation. La CI joue les navigateurs sur Ubuntu 24.04 (Playwright 1.56.1 ne prend pas en charge
+  Ubuntu 26.04). Aucun octet écrit ne change.
+
 - Site PHP : un projet s'ouvre derrière un hébergeur qui compresse ses réponses (nginx en gzip ou brotli). La compression
   affaiblit l'ETag (`W/"1"`) ; la page ne lisait que la forme forte et disait « Le serveur a rencontré une erreur » alors que le
   projet était rendu. La page et le serveur (`If-Match`) acceptent les deux formes (vu sur un site en ligne, sous Chrome).
