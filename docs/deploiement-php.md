@@ -55,7 +55,8 @@ Aucun compte n’est dans ce qui est construit : l’administrateur se crée à 
 ## Déploiement d’essai par analyseGit
 
 `.analysegit/deploy.yml` construit le site et le sert par `php -S` (routeur `serveur-local.php`) : utile pour un sandbox, pas pour la
-production. `data/` y est un volume à conserver ; l’administrateur se crée à la première visite.
+production. Chaque déploiement reconstruit `dist/php/` : comptes, projets et réglages repartent de zéro, et l’administrateur se crée
+à la première visite.
 
 ## Installation par FTP, un seul dossier (la disposition par défaut)
 

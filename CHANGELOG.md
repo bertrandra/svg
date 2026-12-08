@@ -8,8 +8,8 @@ versions SemVer : un SVG réécrit différemment pour une entrée inchangée est
 ### Ajouté
 
 - **Manifeste de déploiement analyseGit** (`.analysegit/deploy.yml`, SVG-23). Il construit le site PHP (`npm ci`, `npm run construire`) et le
-  sert par le serveur intégré de PHP (`serveur-local.php`), avec Node 22 et PHP 8.3 (cURL, mbstring) ; `data/` est à conserver entre deux
-  déploiements. Pour un essai (sandbox), pas pour la production. Un test garde sa cohérence avec la CI et `package.json`. Aucun octet écrit ne change.
+  sert par le serveur intégré de PHP (`serveur-local.php`), avec Node 22 et PHP 8.3 (cURL, mbstring) ; chaque déploiement reconstruit
+  `dist/php/`, comptes et projets compris. Pour un essai (sandbox), pas pour la production. Un test garde sa cohérence avec la CI et `package.json`. Aucun octet écrit ne change.
 
 - **Partager un projet avec un autre compte du site** (ADR-0043). Dans la ligne d’un projet, « Partager » ouvre un panneau (au
   clavier, Échap le ferme) : l’adresse d’une personne qui a un compte, puis « Envoyer une copie » (le projet est recopié dans ses
@@ -289,6 +289,10 @@ empreintes.
     agrandies.
 
 ### Corrigé
+
+- Manifeste de déploiement analyseGit (SVG-23) : analyseGit le refusait (extensions PHP hors de `php`, port non numérique, clé
+  `persist` inconnue, paramètre décrit au lieu d’être nommé), donc aucun déploiement ne pouvait le jouer. Il suit maintenant le schéma :
+  `php: { version, extensions }`, `port: 8080` lu par le service dans `$PORT`, aucun paramètre ; le test du dépôt en garde la forme.
 
 - Site PHP sous PHP 8.5 (SVG-24) : le téléchargement des polices sans cURL ne lit plus `$http_response_header`, que PHP 8.5
   déprécie dès la compilation ; l'avertissement s'écrivait dans la sortie de l'outil `compte.php` et de chaque script qui inclut

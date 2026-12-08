@@ -1,25 +1,18 @@
 # Manifeste de deploiement analyseGit : le site PHP (ADR-0030, ADR-0041, docs/deploiement-php.md).
 # Cible d'essai (sandbox) : le serveur integre de PHP suffit ; en production, Apache ou nginx + PHP-FPM (voir la doc).
+# La construction refait dist/php : comptes, projets et reglages repartent de zero a chaque deploiement.
 version: 1
 base: ubuntu-24.04
 components:
   node: "22"
-  php: "8.3"
-  php-extensions:
-    - curl
-    - mbstring
-    - json
-    - openssl
+  php:
+    version: "8.3"
+    extensions: [curl, mbstring]
 app:
   build:
     - npm ci
     - npm run construire
   run: PHP_CLI_SERVER_WORKERS=4 php -S 0.0.0.0:${PORT} -t dist/php/public dist/php/public/data/inc/serveur-local.php
-  port: PORT
+  port: 8080
   health: /
-  persist:
-    - dist/php/public/data
-params:
-  - name: PORT
-    default: "8080"
-    secret: false
+params: []
